@@ -30,7 +30,7 @@ import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
 public class BBSMod
 {
     public static final String MOD_ID = "bbs";
-    public static final mchorse.bbs_mod.api.EventBus events = new mchorse.bbs_mod.api.EventBus();
+    public static final mchorse.bbs_mod.events.EventBus events = new mchorse.bbs_mod.events.EventBus();
     public static final net.minecraft.util.SoundEvent CLICK = new net.minecraft.util.SoundEvent(new net.minecraft.util.ResourceLocation("bbs", "click")).setRegistryName("bbs", "click");
     public static Logger LOGGER;
     @SidedProxy(clientSide = "mchorse.bbs_mod.forge.ClientProxy", serverSide = "mchorse.bbs_mod.forge.CommonProxy")
