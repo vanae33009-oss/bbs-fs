@@ -465,6 +465,12 @@ public class UIReplaysEditor extends UIElement implements IBoneSelectionHost
         return this.replay;
     }
 
+    /** Path of the body part the editor works on, "" for the root form. */
+    public String getSelectedPartPath()
+    {
+        return this.partSelection.activePart;
+    }
+
     public String getSelectedPartName()
     {
         return this.partSelection.title(this.replaysList.bodyParts);

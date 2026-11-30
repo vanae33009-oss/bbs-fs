@@ -27,6 +27,9 @@ public class FormCategories implements IWatchDogListener
 
     public final CategoryPreferences preferences = new CategoryPreferences();
 
+    /** BBS 2.x API: per-category visibility toggles. */
+    public final VisibilityManager visibility = new VisibilityManager();
+
     private List<FormSection> sections = new ArrayList<>();
     private RecentFormSection recentForms = new RecentFormSection(this);
     private UserFormSection userForms = new UserFormSection(this);

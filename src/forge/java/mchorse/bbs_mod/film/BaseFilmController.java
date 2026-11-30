@@ -621,6 +621,23 @@ public abstract class BaseFilmController
         return entity.getDeathTime() <= 0;
     }
 
+    /** BBS 2.x API (static there too): the anchor an entity hangs off right now, null when it has none. */
+    public static mchorse.bbs_mod.forms.forms.utils.Anchor getAnchor(IEntity entity)
+    {
+        return entity == null ? null : FilmMatrices.getAnchor(entity);
+    }
+
+    /** BBS 2.x API: renders one prepared entity with the given context. */
+    public static void renderEntity(FilmControllerContext context)
+    {
+        if (context.camera != null)
+        {
+            context.camera.sync();
+        }
+
+        FilmEntityRenderer.renderEntity(context);
+    }
+
     protected void renderEntity(WorldRenderContext context, Replay replay, IEntity entity)
     {
         FilmControllerContext filmContext = getFilmControllerContext(context, replay, entity);

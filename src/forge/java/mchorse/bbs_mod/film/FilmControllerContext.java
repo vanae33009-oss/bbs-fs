@@ -20,7 +20,9 @@ public class FilmControllerContext
     public Map<String, IEntity> entities;
     public IEntity entity;
     public Replay replay;
-    public Camera camera;
+    /** A {@link Camera} that also answers the BBS 2.x world camera API (what IRLights' shadow pass swaps in). */
+    public mchorse.bbs_mod.client.WorldCamera camera;
+    private final mchorse.bbs_mod.client.WorldCamera cameraHolder = new mchorse.bbs_mod.client.WorldCamera();
     public MatrixStack stack;
     public StencilMap map;
 
@@ -72,7 +74,7 @@ public class FilmControllerContext
         this.entities = entities;
         this.entity = entity;
         this.replay = replay;
-        this.camera = context.camera();
+        this.camera = this.wrap(context.camera());
         this.stack = context.matrixStack();
         this.transition = context.tickDelta();
 
@@ -86,11 +88,46 @@ public class FilmControllerContext
         this.entities = entities;
         this.entity = entity;
         this.replay = replay;
-        this.camera = camera;
+        this.camera = this.wrap(camera);
         this.stack = stack;
         this.transition = transition;
 
         return this;
+    }
+
+    /** BBS 2.x API: the same setup, with entities keyed by replay index (turned back into replay ids) and a BBS 2.x render context. */
+    public FilmControllerContext setup(io.netty.util.collection.IntObjectMap<IEntity> entities, IEntity entity, Replay replay, mchorse.bbs_mod.client.WorldRenderContext context)
+    {
+        Map<String, IEntity> map = new java.util.LinkedHashMap<>();
+
+        if (entities != null)
+        {
+            for (io.netty.util.collection.IntObjectMap.PrimitiveEntry<IEntity> pair : entities.entries())
+            {
+                map.put(mchorse.bbs_mod.forge.compat.IrlCompat.idOf(pair.key()), pair.value());
+            }
+        }
+
+        this.reset();
+
+        this.entities = map;
+        this.entity = entity;
+        this.replay = replay;
+        this.camera = context.camera();
+        this.stack = context.matrixStack();
+        this.transition = context.tickDelta();
+
+        return this;
+    }
+
+    private mchorse.bbs_mod.client.WorldCamera wrap(Camera camera)
+    {
+        if (camera instanceof mchorse.bbs_mod.client.WorldCamera)
+        {
+            return (mchorse.bbs_mod.client.WorldCamera) camera;
+        }
+
+        return camera == null ? null : this.cameraHolder.refresh(camera);
     }
 
     public FilmControllerContext transition(float transition)

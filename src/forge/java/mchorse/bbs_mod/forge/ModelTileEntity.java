@@ -19,15 +19,15 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.world.World;
 
 /** Original BBS properties on Forge's tile lifecycle; NBT synchronization follows Blockbuster. */
-public class ModelTileEntity extends TileEntity implements ITickable
+public class ModelTileEntity extends mchorse.bbs_mod.blocks.entities.ModelBlockEntity implements ITickable
 {
     private final ModelProperties properties = new ModelProperties();
     private StubEntity entity;
     private float lastYaw = Float.NaN;
     private float currentYaw = Float.NaN;
 
-    public ModelProperties getProperties() { return this.properties; }
-    public StubEntity getEntity() { return this.getRenderEntity(); }
+    @Override public ModelProperties getProperties() { return this.properties; }
+    @Override public StubEntity getEntity() { return this.getRenderEntity(); }
     public StubEntity getRenderEntity()
     {
         if (this.entity == null) this.entity = new StubEntity(this.world);

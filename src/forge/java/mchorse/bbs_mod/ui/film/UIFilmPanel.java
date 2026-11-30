@@ -1534,6 +1534,27 @@ public class UIFilmPanel extends UIDataDashboardPanel<Film> implements IFlightSu
         return this.dashboard.orbitUI.canControl();
     }
 
+    /** BBS 2.x API: whether the replay editor is the current editor. */
+    public boolean isReplayMode()
+    {
+        return this.isReplayEditorSelected();
+    }
+
+    /** BBS 2.x API: whether editing a value also keys it. */
+    public boolean isAutoKey()
+    {
+        return mchorse.bbs_mod.BBSSettings.autoKeyframe.get();
+    }
+
+    /**
+     * BBS 2.x API: the form editor of the replay editor. Only reported while the replay editor is the panel being
+     * worked in; callers treat {@code null} as "no film form is being edited".
+     */
+    public mchorse.bbs_mod.ui.film.replays.UIFilmFormEditor getActiveFormEditor()
+    {
+        return this.isReplayEditorSelected() ? mchorse.bbs_mod.ui.film.replays.UIFilmFormEditor.of(this.replayEditor) : null;
+    }
+
     public void toggleFlight()
     {
         this.setFlight(!this.isFlying());

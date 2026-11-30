@@ -147,7 +147,16 @@ public class UIModelBlockPanel extends UIDashboardPanel implements GizmoViewport
     private final UndoManager<UIModelBlockPanel> undoManager = new UndoManager<>(100);
     private MapType transformBefore;
 
+    /** BBS 2.x API flag: the edited model block is hidden while it is toggled off. Not used by BBS FS. */
+    public static boolean toggleRendering;
+
     private ModelTileEntity modelBlock;
+
+    /** BBS 2.x API: whether {@code block} is the one being edited right now. */
+    public boolean isEditing(mchorse.bbs_mod.blocks.entities.ModelBlockEntity block)
+    {
+        return block != null && block == this.modelBlock;
+    }
     private ModelTileEntity hovered;
     private Vector3f mouseDirection = new Vector3f();
 

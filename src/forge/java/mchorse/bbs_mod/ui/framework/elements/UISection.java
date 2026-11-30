@@ -101,6 +101,15 @@ public class UISection extends UIElement
         return this.onToggle((section) -> folds.put(key, section.isExpanded()));
     }
 
+    /** Fold states kept for the whole session, for sections that have no owner to keep a map (BBS 2.x API). */
+    private static final Map<String, Boolean> REMEMBERED = new java.util.HashMap<>();
+
+    /** BBS 2.x API: remembers this section's fold state under {@code key} until the game closes. */
+    public void rememberAs(String key)
+    {
+        this.remember(REMEMBERED, key, this.expanded);
+    }
+
     public boolean isExpanded()
     {
         return this.expanded;
