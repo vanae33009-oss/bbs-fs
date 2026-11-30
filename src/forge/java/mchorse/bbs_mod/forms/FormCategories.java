@@ -36,6 +36,19 @@ public class FormCategories implements IWatchDogListener
 
     private long lastUpdate;
 
+    /** Sections built by {@link #EXTRA_SECTIONS} factories in the last rebuild. */
+    private final List<FormSection> factorySections = new ArrayList<>();
+
+    private boolean isOwnSection(FormSection section)
+    {
+        return section == this.recentForms
+            || section == this.userForms
+            || section instanceof ModelFormSection
+            || section instanceof mchorse.bbs_mod.forms.sections.ParticleFormSection
+            || section instanceof ExtraFormSection
+            || this.factorySections.contains(section);
+    }
+
     /**
      * Adds a section — a top-level tab — to the form palette.
      *
@@ -62,6 +75,20 @@ public class FormCategories implements IWatchDogListener
 
     private void setup(boolean reloadUserForms)
     {
+        /* BBS 2.x addons put their section straight into the list (IRLights does it by reflection, once, at
+         * startup). The list is rebuilt from scratch below, so whatever it holds that is neither one of the
+         * standard sections nor made by a registered factory is an addon's own and must survive the rebuild. */
+        List<FormSection> foreign = new ArrayList<>();
+
+        for (FormSection section : this.sections)
+        {
+            if (!this.isOwnSection(section))
+            {
+                foreign.add(section);
+            }
+        }
+
+        this.factorySections.clear();
         this.sections.clear();
         this.sections.add(this.recentForms);
         this.sections.add(this.userForms);
@@ -71,8 +98,13 @@ public class FormCategories implements IWatchDogListener
 
         for (Function<FormCategories, FormSection> factory : EXTRA_SECTIONS)
         {
-            this.sections.add(factory.apply(this));
+            FormSection made = factory.apply(this);
+
+            this.factorySections.add(made);
+            this.sections.add(made);
         }
+
+        this.sections.addAll(foreign);
 
         for (FormSection section : this.sections)
         {
