@@ -93,11 +93,11 @@ public class UIModelBlockPanel extends UIDashboardPanel implements GizmoViewport
     /** Show the real form while its editor is open (the editor normally hides it and draws its
      * own preview); flipped by a keybind while editing. Session state of THIS panel — the block
      * renderer asks the panel instead of a mod-wide static. */
-    private boolean toggleRendering;
+    private boolean panelToggleRendering;
 
     public boolean isRenderingToggled()
     {
-        return this.toggleRendering;
+        return this.panelToggleRendering;
     }
 
     /** Slots in the order they are listed in the equipment section. */
@@ -226,10 +226,10 @@ public class UIModelBlockPanel extends UIDashboardPanel implements GizmoViewport
             });
 
             palette.immersive();
-            palette.editor.keys().register(Keys.MODEL_BLOCKS_TOGGLE_RENDERING, () -> this.toggleRendering = !this.toggleRendering);
+            palette.editor.keys().register(Keys.MODEL_BLOCKS_TOGGLE_RENDERING, () -> this.panelToggleRendering = !this.panelToggleRendering);
             palette.editor.renderer.full(dashboard.getRoot());
             palette.editor.renderer.setTarget(this.modelBlock.getEntity());
-            palette.editor.renderer.setRenderForm(() -> !this.toggleRendering);
+            palette.editor.renderer.setRenderForm(() -> !this.panelToggleRendering);
             palette.getEvents().register(UIToggleEditorEvent.class, (e) ->
             {
                 if (e.editing)
