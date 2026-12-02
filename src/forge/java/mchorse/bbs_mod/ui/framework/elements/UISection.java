@@ -49,7 +49,15 @@ public class UISection extends UIElement
 
     public UISection(IKey title)
     {
+        this(title, true);
+    }
+
+    /** BBS 2.x constructor: {@code expanded} is whether the section starts unfolded. */
+    public UISection(IKey title, boolean expanded)
+    {
         super();
+
+        this.expanded = expanded;
 
         this.title = new UILabel(title)
         {
@@ -65,7 +73,12 @@ public class UISection extends UIElement
         this.fields.column().stretch().vertical().height(20);
 
         this.column(UIConstants.MARGIN).stretch().vertical().padding(PADDING);
-        this.add(this.title, this.fields);
+        this.add(this.title);
+
+        if (expanded)
+        {
+            this.add(this.fields);
+        }
     }
 
     public UISection title(IKey title)
