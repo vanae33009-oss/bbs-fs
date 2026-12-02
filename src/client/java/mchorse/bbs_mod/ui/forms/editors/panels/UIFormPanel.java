@@ -2,7 +2,16 @@ package mchorse.bbs_mod.ui.forms.editors.panels;
 
 import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.l10n.keys.IKey;
+import mchorse.bbs_mod.settings.values.base.BaseKeyframeFactoryValue;
+import mchorse.bbs_mod.ui.forms.editors.IFormFieldBinding;
 import mchorse.bbs_mod.ui.forms.editors.UIFormEditor;
+import mchorse.bbs_mod.ui.framework.elements.buttons.UIToggle;
+import mchorse.bbs_mod.ui.framework.elements.input.UIColor;
+import mchorse.bbs_mod.ui.framework.elements.input.UIPropTransform;
+import mchorse.bbs_mod.ui.framework.elements.input.UITrackpad;
+import mchorse.bbs_mod.ui.framework.elements.input.text.UITextbox;
+import mchorse.bbs_mod.utils.colors.Color;
+import mchorse.bbs_mod.utils.pose.Transform;
 import mchorse.bbs_mod.ui.utils.BoneSelection;
 import mchorse.bbs_mod.ui.utils.IBoneSelectionHost;
 import mchorse.bbs_mod.ui.forms.editors.forms.UIForm;
@@ -17,6 +26,7 @@ import mchorse.bbs_mod.ui.utils.bones.UIBonePicker;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public abstract class UIFormPanel <T extends Form> extends UIElement
 {
@@ -143,5 +153,110 @@ public abstract class UIFormPanel <T extends Form> extends UIElement
                 }
             }
         };
+    }
+
+    /* BBS 2.x editor panel API.
+     *
+     * In BBS 2.x the form panels know how to bind their fields to film keyframes. BBS FS edits a replay's
+     * keyframes in the replay editor instead, so here a field simply edits the form value: these keep the 2.x
+     * signatures (compiled addons call them) and do the plain thing. */
+
+    /** Where edits go while a film is being edited; none means edit the form value directly. */
+    protected IFormFieldBinding getFieldBinding()
+    {
+        return null;
+    }
+
+    /** Whether the value is driven by a keyframe track, which in BBS FS the form panels never are. */
+    protected boolean isAnimated(BaseKeyframeFactoryValue<?> value)
+    {
+        return false;
+    }
+
+    protected <V> V getValue(BaseKeyframeFactoryValue<V> value)
+    {
+        return value.get();
+    }
+
+    protected <V> void setValue(BaseKeyframeFactoryValue<V> value, V newValue)
+    {
+        IFormFieldBinding binding = this.getFieldBinding();
+
+        if (binding != null)
+        {
+            binding.set(value, newValue);
+        }
+        else
+        {
+            value.set(newValue);
+        }
+    }
+
+    protected <V> void editValue(BaseKeyframeFactoryValue<V> value, Consumer<V> edit)
+    {
+        V current = value.get();
+
+        edit.accept(current);
+        this.setValue(value, current);
+    }
+
+    protected UITrackpad animate(UITrackpad element, Supplier<? extends BaseKeyframeFactoryValue<? extends Number>> property)
+    {
+        return element;
+    }
+
+    protected UIToggle animate(UIToggle element, Supplier<? extends BaseKeyframeFactoryValue<Boolean>> property)
+    {
+        return element;
+    }
+
+    protected UITextbox animate(UITextbox element, Supplier<? extends BaseKeyframeFactoryValue<String>> property)
+    {
+        return element;
+    }
+
+    protected UIColor animate(UIColor element, Supplier<? extends BaseKeyframeFactoryValue<Color>> property)
+    {
+        return element;
+    }
+
+    protected UIPropTransform animate(UIPropTransform element, Supplier<? extends BaseKeyframeFactoryValue<Transform>> property)
+    {
+        return element;
+    }
+
+    protected <V, E extends UIElement> E animate(E element, Supplier<? extends BaseKeyframeFactoryValue<? extends V>> property, Supplier<Boolean> isEditing, Consumer<? super V> apply)
+    {
+        return element;
+    }
+
+    protected UITrackpad sync(UITrackpad element, Supplier<? extends BaseKeyframeFactoryValue<? extends Number>> property)
+    {
+        return element;
+    }
+
+    protected UIToggle sync(UIToggle element, Supplier<? extends BaseKeyframeFactoryValue<Boolean>> property)
+    {
+        return element;
+    }
+
+    protected UITextbox sync(UITextbox element, Supplier<? extends BaseKeyframeFactoryValue<String>> property)
+    {
+        return element;
+    }
+
+    protected UIColor sync(UIColor element, Supplier<? extends BaseKeyframeFactoryValue<Color>> property)
+    {
+        return element;
+    }
+
+    protected <V, E extends UIElement> E sync(E element, Supplier<? extends BaseKeyframeFactoryValue<? extends V>> property, Supplier<Boolean> isEditing, Consumer<? super V> apply)
+    {
+        return element;
+    }
+
+    protected <E extends UIElement> E decorateAnimatable(E element, Supplier<? extends BaseKeyframeFactoryValue<?>> property)
+    {
+        return element;
     }
 }
