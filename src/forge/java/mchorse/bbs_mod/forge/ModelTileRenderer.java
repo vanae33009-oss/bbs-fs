@@ -61,6 +61,13 @@ public class ModelTileRenderer extends TileEntitySpecialRenderer<ModelTileEntity
                 tile.getWorld().getCombinedLight(tile.getPos().add((int) transform.translate.x, (int) transform.translate.y, (int) transform.translate.z),0),10<<16,partialTicks).camera(frame.camera());
             GlStateManager.enableDepth();
             FormUtilsClient.render(properties.getForm(),context);
+            if (Minecraft.getMinecraft().gameSettings.showDebugInfo) {
+                /* With F3 open, BBS shows where a model block is: a translucent box around its cell, drawn
+                 * through everything. Without it a block whose form is a light (or anything unseen) can't be found. */
+                GlStateManager.disableDepth();
+                mchorse.bbs_mod.graphics.Draw.renderBox(base, -0.5, 0, -0.5, 1, 1, 1, 0F, 0.5F, 1F, 0.5F);
+                GlStateManager.enableDepth();
+            }
             if (properties.isShadow()) {
                 base.translate(transform.translate.x, transform.translate.y, transform.translate.z);
                 mchorse.bbs_mod.film.FilmOverlayRenderer.renderShadow(tile.getWorld(), base, frame.camera(),

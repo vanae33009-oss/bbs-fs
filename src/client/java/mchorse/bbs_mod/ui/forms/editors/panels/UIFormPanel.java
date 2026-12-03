@@ -200,58 +200,122 @@ public abstract class UIFormPanel <T extends Form> extends UIElement
         this.setValue(value, current);
     }
 
+    /*
+     * animate() in BBS 2.x is what puts the property's value into the field and keeps it there: every frame the
+     * field is not being worked in, it shows what the property holds now. That is what makes a value changed
+     * from elsewhere (a gizmo in the viewport, a reopened panel) show up in the panel. BBS FS has the same
+     * mechanism on any element, UIElement.valueBinding, so the 2.x calls are mapped onto it.
+     */
+
     protected UITrackpad animate(UITrackpad element, Supplier<? extends BaseKeyframeFactoryValue<? extends Number>> property)
     {
-        return element;
+        return this.sync(element, property);
     }
 
     protected UIToggle animate(UIToggle element, Supplier<? extends BaseKeyframeFactoryValue<Boolean>> property)
     {
-        return element;
+        return this.sync(element, property);
     }
 
     protected UITextbox animate(UITextbox element, Supplier<? extends BaseKeyframeFactoryValue<String>> property)
     {
-        return element;
+        return this.sync(element, property);
     }
 
     protected UIColor animate(UIColor element, Supplier<? extends BaseKeyframeFactoryValue<Color>> property)
     {
-        return element;
+        return this.sync(element, property);
     }
 
     protected UIPropTransform animate(UIPropTransform element, Supplier<? extends BaseKeyframeFactoryValue<Transform>> property)
     {
-        return element;
+        return this.bindValue(element, () ->
+        {
+            BaseKeyframeFactoryValue<Transform> value = property.get();
+
+            if (value != null && value.get() != null)
+            {
+                element.setTransform(value.get());
+            }
+        });
     }
 
     protected <V, E extends UIElement> E animate(E element, Supplier<? extends BaseKeyframeFactoryValue<? extends V>> property, Supplier<Boolean> isEditing, Consumer<? super V> apply)
     {
-        return element;
+        return this.sync(element, property, isEditing, apply);
     }
 
     protected UITrackpad sync(UITrackpad element, Supplier<? extends BaseKeyframeFactoryValue<? extends Number>> property)
     {
-        return element;
+        return this.bindValue(element, () ->
+        {
+            BaseKeyframeFactoryValue<? extends Number> value = property.get();
+
+            if (value != null && value.get() != null)
+            {
+                element.setValue(value.get().doubleValue());
+            }
+        });
     }
 
     protected UIToggle sync(UIToggle element, Supplier<? extends BaseKeyframeFactoryValue<Boolean>> property)
     {
-        return element;
+        return this.bindValue(element, () ->
+        {
+            BaseKeyframeFactoryValue<Boolean> value = property.get();
+
+            if (value != null && value.get() != null)
+            {
+                element.setValue(value.get());
+            }
+        });
     }
 
     protected UITextbox sync(UITextbox element, Supplier<? extends BaseKeyframeFactoryValue<String>> property)
     {
-        return element;
+        return this.bindValue(element, () ->
+        {
+            BaseKeyframeFactoryValue<String> value = property.get();
+
+            if (value != null)
+            {
+                element.setText(value.get());
+            }
+        });
     }
 
     protected UIColor sync(UIColor element, Supplier<? extends BaseKeyframeFactoryValue<Color>> property)
     {
-        return element;
+        return this.bindValue(element, () ->
+        {
+            BaseKeyframeFactoryValue<Color> value = property.get();
+
+            if (value != null && value.get() != null)
+            {
+                element.setColor(value.get().getARGBColor());
+            }
+        });
     }
 
     protected <V, E extends UIElement> E sync(E element, Supplier<? extends BaseKeyframeFactoryValue<? extends V>> property, Supplier<Boolean> isEditing, Consumer<? super V> apply)
     {
+        return this.bindValue(element, () ->
+        {
+            BaseKeyframeFactoryValue<? extends V> value = property.get();
+
+            if (value != null && (isEditing == null || !isEditing.get()))
+            {
+                apply.accept(value.get());
+            }
+        });
+    }
+
+    /** Fills the element now and then every frame it is not being edited. */
+    private <E extends UIElement> E bindValue(E element, Runnable fill)
+    {
+        element.valueBinding(fill);
+        fill.run();
+
         return element;
     }
 
